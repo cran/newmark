@@ -38,10 +38,11 @@ filter of Hyman (1983) (\code{stats::splinefun(method = "hyman")}). Its
 argument is clamped to \eqn{[0, 1]}; between 0 and the first tabulated
 probability, and between the last one and 1, the end pieces of the
 spline extrapolate. The monotonicity filter constrains the spline between
-the tabulated knots only: an end piece can descend (observed on the tail
-fixture of the site-response tests above \eqn{u = 0.9916}, on no slice
-the products sample). A change of the end pieces is a separate
-scientific candidate.
+the tabulated knots only: an end piece can descend, as it does above
+\eqn{u = 0.9916} on the tail fixture of the site-response tests.
+\code{\link[=sampleSpectra]{sampleSpectra()}} samples a quantile spectrum untruncated and evaluates
+the end pieces; \code{\link[=integrateSiteSpectrum]{integrateSiteSpectrum()}} and \code{\link[=simulateSiteSpectrum]{simulateSiteSpectrum()}}
+continue both tails by the adjacent secant slopes instead.
 }
 
 \examples{

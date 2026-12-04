@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -31,19 +31,19 @@
 #' \eqn{z v} with \eqn{v(H) = 0} and integrating by parts, the crest term
 #' vanishes by the free condition and
 #' \deqn{\int_h^H G\, z\, U' v'\, dz = \omega^2 \int_h^H \rho\, z\, U v\, dz,}
-#' a regular Sturm-Liouville problem with weight \eqn{z} whose smallest
-#' eigenvalue gives \eqn{T_s = 2\pi/\omega_1}. The layers of the realization
+#' a Sturm-Liouville problem whose smallest eigenvalue gives
+#' \eqn{T_s = 2\pi/\omega_1}. It is regular for \eqn{h > 0}. At
+#' \eqn{h = 0}, both the stiffness coefficient \eqn{Gz} and the weight
+#' \eqn{\rho z} vanish at the apex, a singular endpoint. The layers of the realization
 #' are stacked from the crest, \eqn{z = h} plus the depth below it, in the
 #' order of their midpoint depths, with \eqn{G_k = \rho_k V_k^2} and
 #' \eqn{\rho_k = \gamma_k / g} constant in each; their thicknesses must add up
 #' to \eqn{H_s}.
 #'
 #' With \eqn{\lambda_o = 0} the crest is the apex, where the width and the
-#' crest term vanish with \eqn{z} itself. The problem stays well posed in the
-#' energy space: the stiffness and mass of the first element remain positive,
-#' and the branch \eqn{Y_q} of the general solution (`eq-free-solution`) has
-#' infinite energy \eqn{\int G z U'^2 dz} at \eqn{z = 0}, so the Galerkin
-#' solution converges to the regular branch, the paper's untruncated case.
+#' crest term vanish with \eqn{z} itself. The integrated stiffness and mass of the first element remain
+#' positive. In the untruncated analytic solution the branch \eqn{Y_q}
+#' has infinite energy \eqn{\int G z U'^2 dz} at \eqn{z = 0}.
 #' The mesh starts at the apex, with no offset; the package tests reproduce
 #' the untruncated periods of Table 7 of the paper (printed page 172).
 #'

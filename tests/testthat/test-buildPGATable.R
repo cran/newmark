@@ -11,8 +11,10 @@ projectReference <- function() readRDS(test_path("fixtures", "siteResponse-refer
 test_that("buildPGATable reproduces stored CSV rows with tolerance only for PGA", {
   skip_on_cran()
   Project <- projectReference()
-  Table <- buildPGATable(rock = Project$rock, MCE = Project$mce, shear = Project$shear,
-                         modelID = "M2V4D", siteID = "CFD", TR = Project$family)
+  # One of the two pairs of this project has a mean VS30 below the published range of ST20.
+  expect_warning(Table <- buildPGATable(rock = Project$rock, MCE = Project$mce, shear = Project$shear,
+                                        modelID = "M2V4D", siteID = "CFD", TR = Project$family),
+                 "^1 of the 2 site profiles have VS30 below the 200 m/s lower bound of ST20", class = "siteDomainWarning")
   FILE <- tempfile(fileext = ".csv")
   on.exit(unlink(FILE), add = TRUE)
   data.table::fwrite(Table, FILE, na = "NA")
@@ -24,14 +26,18 @@ test_that("buildPGATable reproduces stored CSV rows with tolerance only for PGA"
 test_that("the refined site demands of one pair are those of newmark 1.7.1", {
   Project <- projectReference()
   VS30 <- Project$shear[IDm == "U1", VS30]
-  Mixture <- refineSiteMixture(Project$rock[TR == 100, .(Tn, k, muLn, sigmaLn, w)], VS30 = VS30, Vref = 760,
-                               model = "ST20", levels = c(0.05, 0.10, 0.16, 0.50, 0.84, 0.90, 0.95),
-                               orders = c(16, 32, 64, 128, 256), tolerance = 2e-3)
+  # The mean VS30 of this pair, 193 m/s, lies below the published range of ST20.
+  expect_warning(Mixture <- refineSiteMixture(Project$rock[TR == 100, .(Tn, k, muLn, sigmaLn, w)], VS30 = VS30,
+                                              Vref = 760, model = "ST20",
+                                              levels = c(0.05, 0.10, 0.16, 0.50, 0.84, 0.90, 0.95),
+                                              orders = c(16, 32, 64, 128, 256), tolerance = 2e-3),
+                 "^VS30 = 193 m/s is below the 200 m/s lower bound of ST20", class = "siteDomainWarning")
   expectReproduces(as.list(Mixture$mixture), as.list(Project$mixtureTR100))
   expect_identical(Mixture$order, 64L)
   Rock <- Project$mce[, .(Tn, p, Sa)]
-  Spectrum <- refineSiteSpectrum(Rock, VS30 = VS30, Vref = 760, model = "ST20", orders = c(32, 64, 128, 256),
-                                 tolerance = 2e-3)
+  expect_warning(Spectrum <- refineSiteSpectrum(Rock, VS30 = VS30, Vref = 760, model = "ST20",
+                                                orders = c(32, 64, 128, 256), tolerance = 2e-3),
+                 "^VS30 = 193 m/s is below the 200 m/s lower bound of ST20", class = "siteDomainWarning")
   expectReproduces(as.list(Spectrum$spectrum), as.list(Project$spectrumMCE[, .(Tn, p, Sa, SaF)]))
   expect_identical(Spectrum$order, attr(Project$spectrumMCE, "quadratureOrder"))
   expectReproduces(Spectrum$change, attr(Project$spectrumMCE, "convergence"))

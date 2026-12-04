@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -20,11 +20,19 @@
 #' whose ordered positive roots are \eqn{a_n}, \eqn{n = 1, 2, \ldots}; for
 #' \eqn{\lambda = 0} the relation reduces to \eqn{J_q(a) = 0}. Method
 #' `"exact"` brackets the \eqn{n}-th sign change of the left-hand side on a
-#' grid of step 0.02 between \eqn{a = 0.05} and \eqn{a = 100 / (1 - \lambda)}
-#' and refines it with [stats::uniroot()] to a tolerance of \eqn{10^{-10}},
-#' using R's fractional-order Bessel functions. The search is finite: a root
-#' above the limit (for example mode 6 at \eqn{m = 1.8}, \eqn{\lambda = 0.5}, near 258.8)
-#' is not found and [evaluateRoot()] stops with an error that names the limit.
+#' grid of step 0.02 from \eqn{a = 0.05} and refines it with
+#' [stats::uniroot()] to a tolerance of \eqn{10^{-10}}, using R's
+#' fractional-order Bessel functions. The grid advances in blocks of length
+#' \eqn{100 / (1 - \lambda)} until it holds that sign change, so a root
+#' beyond the first block is found as well (mode 6 at \eqn{m = 1.8},
+#' \eqn{\lambda = 0.5} lies near 258.8). The search ends at
+#' \eqn{a = (n + \max(q/2 - 1/4, 0))\, \pi / (1 - \lambda^{1-m/2})}. That
+#' limit comes from the large-argument phase of the Bessel functions,
+#' \eqn{\theta_\nu(x) \approx x - (\nu/2 + 1/4) \pi} (NIST DLMF,
+#' Eq. 10.18.18), which places the \eqn{n}-th root near
+#' \eqn{(n - 1/2)\, \pi / (1 - \lambda^{1-m/2})}; every root of
+#' [CylinderRoots] lies below it. A search that reaches the limit without
+#' the sign change stops with an error that names the mode.
 #'
 #' With \eqn{l_2 = l^2} and \eqn{m_2 = m^2}, the `"lm"` surrogate fits the
 #' Gaussian linear model \eqn{a_n \sim l + m + l_2 + m_2} and the `"nlm"`
@@ -80,12 +88,33 @@ buildRootModel <- function(mode, method) {
 }
 
 # The mode-th positive root of the characteristic relation: the mode-th sign
-# change on a grid of step 0.02, refined by uniroot.
-.solveCharacteristicRoot <- function(mode, mo, lo, amax = 100 / (1 - lo)) {
-  Grid <- seq(0.05, amax, by = 0.02)
-  Value <- .characteristicRelation(Grid, mo, lo)
-  Change <- which(Value[-1L] * Value[-length(Value)] < 0)
-  if (length(Change) < mode) stop("no root of mode ", mode, " below a = ", amax, " for mo=", mo, " lo=", lo)
-  k <- Change[mode]
+# change on a grid of step 0.02, refined by uniroot. The grid advances in
+# blocks of 100 / (1 - lo), each starting at the last abscissa of the one
+# before, until it holds that sign change or passes the search limit.
+.solveCharacteristicRoot <- function(mode, mo, lo) {
+  Block <- 100 / (1 - lo)
+  Limit <- .limitCharacteristicRoot(mode, mo, lo)
+  Lower <- 0.05
+  Upper <- Block
+  Missing <- mode
+  repeat {
+    Grid <- seq(Lower, Upper, by = 0.02)
+    Value <- .characteristicRelation(Grid, mo, lo)
+    Change <- which(Value[-1L] * Value[-length(Value)] < 0)
+    if (length(Change) >= Missing) break
+    Missing <- Missing - length(Change)
+    Lower <- Grid[length(Grid)]
+    if (Lower >= Limit) stop("no root of mode ", mode, " below a = ", Lower, " for mo=", mo, " lo=", lo)
+    Upper <- Lower + Block
+  }
+  k <- Change[Missing]
   uniroot(.characteristicRelation, lower = Grid[k], upper = Grid[k + 1L], mo = mo, lo = lo, tol = 1e-10)$root
+}
+
+# Abscissa below which the mode-th root lies. The large-argument phase of
+# the Bessel functions puts that root near (mode - 1/2) pi / (1 - b), with
+# b = lo^(1 - mo / 2); the limit adds half a spacing and the order term
+# q / 2 - 1 / 4 of the phase of J_q, q = mo / (2 - mo), when it is positive.
+.limitCharacteristicRoot <- function(mode, mo, lo) {
+  (mode + pmax(mo / (2 - mo) / 2 - 1 / 4, 0)) * pi / (1 - lo^(1 - mo / 2))
 }

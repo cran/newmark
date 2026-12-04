@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -90,7 +90,7 @@ simulateSiteSpectrum <- function(spectrum, VS30, Vref, model, NS) {
     # The reference condition is the unit factor for any Vref, whereas
     # evaluateSiteFactor() takes only the model references 760 and 3000.
     if (VS30 != Vref) {
-      Factor <- evaluateSiteFactor(PGA = exp(LnPGA), Tn = t, VS30 = VS30, Vref = Vref, model = model)
+      Factor <- .muffleSiteDomain(evaluateSiteFactor(PGA = exp(LnPGA), Tn = t, VS30 = VS30, Vref = Vref, model = model))
       LnSaF <- LnSa + stats::rnorm(NS, mean = Factor$muLnF, sd = Factor$sigmaLnF)
     }
     data.table(Tn = t, realization = seq_len(NS), PGA = exp(LnPGA), Sa = exp(LnSa), SaF = exp(LnSaF))

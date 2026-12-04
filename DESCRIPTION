@@ -1,10 +1,10 @@
 Package: newmark
 Type: Package
 Title: Uncertainty Analysis in Dynamic Site and Slope Response
-Version: 1.14.0
+Version: 1.14.1
 Authors@R: 
-    person(given = "Alejandro",
-           family = "Verri Kozlowski",
+    person(given = "Alejandro Daniel",
+           family = "Verri",
            email = "averri@fi.uba.ar",
            role = c("aut", "cre", "cph"))
 Description: Estimates the seismic response of sites and slopes from the
@@ -30,8 +30,8 @@ Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
 URL: https://kanameishi.github.io/newmark/
 NeedsCompilation: no
-Packaged: 2026-11-11 21:21:37 UTC; averrik
-Author: Alejandro Verri Kozlowski [aut, cre, cph]
-Maintainer: Alejandro Verri Kozlowski <averri@fi.uba.ar>
+Packaged: 2026-12-04 04:06:25 UTC; averrik
+Author: Alejandro Daniel Verri [aut, cre, cph]
+Maintainer: Alejandro Daniel Verri <averri@fi.uba.ar>
 Repository: CRAN
-Date/Publication: 2026-11-11 22:10:02 UTC
+Date/Publication: 2026-12-04 12:20:08 UTC

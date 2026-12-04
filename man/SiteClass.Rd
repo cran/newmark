@@ -14,5 +14,9 @@ SiteClass
 \description{
 Site classes of ASCE/SEI 7-22 Table 20.2-1 with their shear-wave velocity
 intervals in m/s and ft/s. Carried byte-identical from \code{newmark} 1.7.1.
+The m/s column holds the rounded values 150, 210, 300, 440, 640, 910 and
+1500 m/s, not the conversion of the ft/s column, and its labels leave the
+lower bound of each interval out. \code{\link[=classifySite]{classifySite()}} uses those rounded
+values as cuts and assigns a velocity equal to a cut to the stiffer class.
 }
 \keyword{datasets}

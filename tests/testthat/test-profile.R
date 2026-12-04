@@ -48,9 +48,11 @@ test_that("the Rayleigh periods reproduce Dobry's Table 4 profile and reduce to 
   expect_error(estimateWeightedRayleighPeriod(V, H, Depth, Gamma[-1L]), "equal length")
 })
 
-test_that("classifySite follows ASCE 7-22 Table 20.2-1 with closed lower bounds", {
+test_that("classifySite assigns the class names by the cuts of the library with closed lower bounds", {
   expect_identical(classifySite(c(120, 150, 209.9, 210, 300, 440, 640, 910, 1500, 3000)),
                    c("E", "DE", "DE", "D", "CD", "C", "BC", "B", "A", "A"))
+  # Between a rounded cut and the conversion of its ft/s value the class is the stiffer one.
+  expect_identical(classifySite(c(151, 302.4, 912)), c("DE", "CD", "B"))
   expect_error(classifySite(-1), "non-negative")
 })
 

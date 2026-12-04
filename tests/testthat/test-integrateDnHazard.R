@@ -251,8 +251,8 @@ test_that("the calibration range of ky comes from buildKyLimits at the largest P
                weights = c(AM88 = 1, BT07 = 1), Da = 100, IT = 5, TR = c(200, 100000), siteModel = "ST20")
   OUT <- do.call(integrateDnHazard, Args)
   expect_equal(unlist(OUT$models[IDn == "BT07", .(kyMin, kyMax, extrapolated)], use.names = FALSE), c(.02, .40, 0))
-  # The PGA support of AM88 ends at the rate 1e-5, where the PGA is 10 g.
-  expect_lt(abs(OUT$models[IDn == "AM88", kyMax] - 10) / 10, sqrt(.Machine$double.eps))
+  # The PGA support of AM88 ends at the rate 1e-5, where the PGA is 10 g: its bounds are 1 and 9 g.
+  expect_equal(unlist(OUT$models[IDn == "AM88", .(kyMin, kyMax, extrapolated)], use.names = FALSE), c(1, 9, 1))
   OUT <- do.call(integrateDnHazard, modifyList(Args, list(ky = .5)))
   expect_equal(OUT$models[IDn == "BT07", extrapolated], 1)
 })

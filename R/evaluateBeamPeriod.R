@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -35,7 +35,7 @@
 #' on summary statistics of \eqn{m_o} and \eqn{V_{So}} does not give the
 #' statistics of the period, which [propagateBeamPeriod()] obtains
 #' realization by realization.
-#'
+#' @seealso [Compute the analytical period with `evaluateBeamPeriod()`](https://kanameishi.github.io/newmark/articles/soil-slope.html#compute-the-analytical-period-with-evaluatebeamperiod).
 #' @param Hs Slope heights from crest to base, in metres.
 #' @param lo Truncation ratios \eqn{\lambda_o} in \eqn{[0, 1)}, aligned
 #'   with `Hs`; see [buildGeometry()].

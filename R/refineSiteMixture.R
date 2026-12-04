@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -13,7 +13,8 @@
 #' At order \eqn{n_i} the report \eqn{R_i} is [summarizeMixture()] of the
 #' site mixture at `levels` and the mean, at every period. With the relative
 #' change \eqn{\delta(a, b) = \max |a - b| / \max(|b|, \epsilon)} over
-#' corresponding entries (\eqn{\epsilon} the smallest positive double), the
+#' corresponding entries (\eqn{\epsilon} is the smallest positive normalized
+#' double, `.Machine$double.xmin`), the
 #' change between \eqn{R_{i-1}} and \eqn{R_i} is the pair
 #' \eqn{\Delta_i = (\delta \text{ over all entries}, \delta \text{ over the
 #' means})}. The first change \eqn{\Delta_2} is the reference; order
@@ -57,7 +58,7 @@ refineSiteMixture <- function(mixture, VS30, Vref, model, levels, orders, tolera
   Previous <- NULL
   First <- NULL
   for (n in as.integer(orders)) {
-    Mixture <- integrateSiteMixture(mixture = Rock, VS30 = VS30, Vref = Vref, model = model, order = n)
+    Mixture <- .muffleSiteDomain(integrateSiteMixture(mixture = Rock, VS30 = VS30, Vref = Vref, model = model, order = n))
     Report <- summarizeMixture(Mixture, levels = levels)
     setorder(Report, Tn, level)
     if (!is.null(Previous)) {

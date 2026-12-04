@@ -7,19 +7,27 @@
 buildKyLimits(PGA)
 }
 \arguments{
-\item{PGA}{One finite positive peak ground acceleration in g, the upper
-bound of \code{AM88}.}
+\item{PGA}{One finite positive peak ground acceleration in g, which
+scales the bounds of \code{AM88}.}
 }
 \value{
 A data.table with \code{IDn} and the bounds \code{kyMin} and \code{kyMax} in g.
 }
 \description{
 Tabulates the yield accelerations within which the regression of each
-displacement model was calibrated. The rigid model \code{AM88} is bounded by
-the peak ground acceleration of the scenario; the others have absolute
-bounds. The displacement products evaluate every model on the common
-grid of \code{\link[=buildKyGrid]{buildKyGrid()}} and do not restrict it to these ranges.
+displacement model was calibrated. The rigid model \code{AM88} was regressed
+on critical acceleration ratios between 0.1 and 0.9 (Ambraseys and Menu
+1988, p. 1001), so its bounds are 0.1 and 0.9 of the peak ground
+acceleration of the scenario; the others have absolute bounds. Both
+bounds belong to the range. The displacement products evaluate every
+model on the common grid of \code{\link[=buildKyGrid]{buildKyGrid()}} and do not restrict it to
+these ranges.
 }
 \examples{
 buildKyLimits(PGA = 0.5)
+}
+\references{
+Ambraseys, N. N. and Menu, J. M. (1988). Earthquake-induced
+ground displacements. \emph{Earthquake Engineering & Structural Dynamics},
+16(7), 985-1006. \doi{10.1002/eqe.4290160704}
 }

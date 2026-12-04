@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -101,7 +101,8 @@ integrateSiteSpectrum <- function(spectrum, VS30, Vref, model, order) {
     Z1 <- outer(Rho * Z, rep(1, nq)) + outer(rep(1, nq), sqrt(pmax(1 - Rho^2, 0)) * Z)
     LnSa <- as.vector(LnQn(stats::pnorm(Z1)))
     LnSa <- LnSa + log(Sa / Reduce(`+`, W * exp(LnSa)))
-    Factor <- evaluateSiteFactor(PGA = exp(rep(LnPGA, nq)), Tn = t, VS30 = VS30, Vref = Vref, model = model)
+    Factor <- .muffleSiteDomain(evaluateSiteFactor(PGA = exp(rep(LnPGA, nq)), Tn = t, VS30 = VS30, Vref = Vref,
+                                                   model = model))
     Mu <- LnSa + Factor$muLnF
     Sigma <- pmax(Factor$sigmaLnF, 1e-9)
     data.table(

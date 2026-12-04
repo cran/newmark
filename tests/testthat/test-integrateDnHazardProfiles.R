@@ -29,8 +29,9 @@ test_that("one profile and one ky of weight one reproduce integrateDnHazard", {
   expect_identical(names(OUT$summary), c(SUMMARYCOLUMNS, "nProfiles", "nKy", "extrapolated", "mixtureError",
                                          "bandMixtureError"))
   expectReproduces(as.list(OUT$summary[, ..SUMMARYCOLUMNS]), as.list(Direct$summary[, ..SUMMARYCOLUMNS]))
+  # AM88 is outside its range: 0.2 g lies below 0.1 of the 3 g PGA at the end of its support.
   expect_equal(as.list(OUT$summary[, .(nProfiles, nKy, extrapolated, mixtureError, bandMixtureError)]),
-                   list(nProfiles = 1L, nKy = 1L, extrapolated = 0, mixtureError = NA_real_, bandMixtureError = NA_real_))
+                   list(nProfiles = 1L, nKy = 1L, extrapolated = 1, mixtureError = NA_real_, bandMixtureError = NA_real_))
   expect_identical(names(OUT$components), c("Ts", "VS30", "ky", "w", SUMMARYCOLUMNS, "extrapolated"))
   # Input copies: the component keys are the profile and ky inputs unchanged.
   expect_identical(as.list(OUT$components[, .(Ts, VS30, ky)]), list(Ts = 1, VS30 = 217, ky = .2))

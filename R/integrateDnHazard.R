@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -155,8 +155,8 @@ integrateDnHazard <- function(curves, ky, Ts, VS30, Vref, Mw, weights, Da, IT, T
             Fraction * Curves[[as.character(Bracket[2L])]]$at(z))
     }
     .evaluateSite <- function(z) {
-      evaluateSiteSa(Sa = .interpolateSa(z), PGA = exp(Curves[["0"]]$at(z)), Tn = Period,
-                     VS30 = VS30, Vref = Vref, model = siteModel)
+      .muffleSiteDomain(evaluateSiteSa(Sa = .interpolateSa(z), PGA = exp(Curves[["0"]]$at(z)), Tn = Period,
+                                       VS30 = VS30, Vref = Vref, model = siteModel))
     }
     # The flexible models take their ordinary-motion equations, as
     # buildDnTables() does (pulse FALSE); only the pulse equations of BM19

@@ -40,7 +40,8 @@ agreement reached, so that the numerical error of the result is visible.
 At order \eqn{n_i} the report \eqn{R_i} is \code{\link[=summarizeMixture]{summarizeMixture()}} of the
 site mixture at \code{levels} and the mean, at every period. With the relative
 change \eqn{\delta(a, b) = \max |a - b| / \max(|b|, \epsilon)} over
-corresponding entries (\eqn{\epsilon} the smallest positive double), the
+corresponding entries (\eqn{\epsilon} is the smallest positive normalized
+double, \code{.Machine$double.xmin}), the
 change between \eqn{R_{i-1}} and \eqn{R_i} is the pair
 \eqn{\Delta_i = (\delta \text{ over all entries}, \delta \text{ over the
 means})}. The first change \eqn{\Delta_2} is the reference; order

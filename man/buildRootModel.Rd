@@ -37,11 +37,19 @@ obtain the characteristic relation (hydrated copy, \code{eq-free-characteristic}
 whose ordered positive roots are \eqn{a_n}, \eqn{n = 1, 2, \ldots}; for
 \eqn{\lambda = 0} the relation reduces to \eqn{J_q(a) = 0}. Method
 \code{"exact"} brackets the \eqn{n}-th sign change of the left-hand side on a
-grid of step 0.02 between \eqn{a = 0.05} and \eqn{a = 100 / (1 - \lambda)}
-and refines it with \code{\link[stats:uniroot]{stats::uniroot()}} to a tolerance of \eqn{10^{-10}},
-using R's fractional-order Bessel functions. The search is finite: a root
-above the limit (for example mode 6 at \eqn{m = 1.8}, \eqn{\lambda = 0.5}, near 258.8)
-is not found and \code{\link[=evaluateRoot]{evaluateRoot()}} stops with an error that names the limit.
+grid of step 0.02 from \eqn{a = 0.05} and refines it with
+\code{\link[stats:uniroot]{stats::uniroot()}} to a tolerance of \eqn{10^{-10}}, using R's
+fractional-order Bessel functions. The grid advances in blocks of length
+\eqn{100 / (1 - \lambda)} until it holds that sign change, so a root
+beyond the first block is found as well (mode 6 at \eqn{m = 1.8},
+\eqn{\lambda = 0.5} lies near 258.8). The search ends at
+\eqn{a = (n + \max(q/2 - 1/4, 0))\, \pi / (1 - \lambda^{1-m/2})}. That
+limit comes from the large-argument phase of the Bessel functions,
+\eqn{\theta_\nu(x) \approx x - (\nu/2 + 1/4) \pi} (NIST DLMF,
+Eq. 10.18.18), which places the \eqn{n}-th root near
+\eqn{(n - 1/2)\, \pi / (1 - \lambda^{1-m/2})}; every root of
+\link{CylinderRoots} lies below it. A search that reaches the limit without
+the sign change stops with an error that names the mode.
 
 With \eqn{l_2 = l^2} and \eqn{m_2 = m^2}, the \code{"lm"} surrogate fits the
 Gaussian linear model \eqn{a_n \sim l + m + l_2 + m_2} and the \code{"nlm"}

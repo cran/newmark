@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -66,6 +66,10 @@
 #'
 #' Site classes of ASCE/SEI 7-22 Table 20.2-1 with their shear-wave velocity
 #' intervals in m/s and ft/s. Carried byte-identical from `newmark` 1.7.1.
+#' The m/s column holds the rounded values 150, 210, 300, 440, 640, 910 and
+#' 1500 m/s, not the conversion of the ft/s column, and its labels leave the
+#' lower bound of each interval out. [classifySite()] uses those rounded
+#' values as cuts and assigns a velocity equal to a cut to the stiffer class.
 #'
 #' @format A data.table with 9 rows and 4 variables: `SC`, `Description`,
 #'   `Vs30 (m/s)` and `Vs30 (ft/s)`.

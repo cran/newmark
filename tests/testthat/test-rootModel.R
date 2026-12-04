@@ -70,12 +70,27 @@ test_that("the exact model solves the characteristic relation of Dakoulas and Ga
 })
 
 test_that("the exact search finds the first root when the truncation ratio is near 1", {
-  # The search limit is 100 / (1 - lo): with lo 0.99 the first root of mode 1
-  # lies above 100 and below that limit.
+  # The first block of the search ends at 100 / (1 - lo): with lo 0.99 the
+  # first root of mode 1 lies above 100 and inside that block.
   Root <- evaluateRoot(buildRootModel(mode = 1, method = "exact"), mo = 0.427, lo = 0.99)$an
   expect_true(is.finite(Root))
   expect_gt(Root, 100)
   expect_lt(abs(.characteristicRelation(Root, 0.427, 0.99)), 1e-8)
+})
+
+test_that("the exact search continues beyond its first block to the mode it is asked for", {
+  # At m = 1.8 and lambda = 0.5 the first block ends at a = 200 and holds four
+  # roots. The eight roots are those of an independent search to a = 400 with
+  # steps 0.02 and 0.01; the relation has the integer orders 9 and 10 there.
+  Roots <- vapply(1:8, function(Mode) evaluateRoot(buildRootModel(Mode, "exact"), mo = 1.8, lo = 0.5)$an, numeric(1L))
+  expect_equal(Roots, c(30.079924, 73.051294, 118.925721, 165.375696, 212.027979, 258.773955, 305.570831, 352.398396),
+               tolerance = 1e-7)
+  expect_equal(Roots[[6L]], 258.77395542, tolerance = 1e-10)
+  expect_lt(max(abs(.characteristicRelation(Roots, 1.8, 0.5))), 1e-9)
+  # The search limit lies above every solved root of the table and of this case.
+  Table <- .dataset("CylinderRoots")
+  expect_true(all(Table$an < .limitCharacteristicRoot(Table$n, Table$m, Table$l)))
+  expect_true(all(Roots < .limitCharacteristicRoot(1:8, 1.8, 0.5)))
 })
 
 test_that("the general route reproduces the shear-beam periods of Table 8 of Dakoulas and Gazetas", {

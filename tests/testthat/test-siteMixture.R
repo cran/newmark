@@ -47,6 +47,12 @@ test_that("inconsistent rock components are rejected", {
   Invalid <- data.table::copy(GMM)[Tn == 1 & k == "a", sigmaLn := -0.1]
   expect_error(integrateSiteMixture(mixture = Invalid, VS30 = 360, Vref = 760, model = "ST20", order = 32L), "invalid parameters", fixed = TRUE)
   expect_error(summarizeMixture(Invalid, levels = c(0.16, 0.5, 0.84)), "mixture contains invalid parameters", fixed = TRUE)
+  # A weight of zero is named with its row; without that row the mixture is valid.
+  Zero <- data.frame(Tn = 0, k = c("a", "b"), muLn = log(0.4), sigmaLn = 0.5, w = c(1, 0))
+  expect_error(summarizeMixture(Zero, levels = 0.5), "mixture weights must be positive: w = 0 at Tn = 0, k = b", fixed = TRUE)
+  expect_error(integrateSiteMixture(mixture = Zero, VS30 = 360, Vref = 760, model = "ST20", order = 8L),
+               "w = 0 at Tn = 0, k = b", fixed = TRUE)
+  expect_equal(summarizeMixture(Zero[1L, ], levels = 0.5)[level == "0.5", Sa], 0.4)
   Invalid <- data.table::rbindlist(list(GMM, data.table::data.table(Tn = 1, k = "c", muLn = -1, sigmaLn = 0.3, w = 0.2)))
   Invalid[Tn == 1, w := w / sum(w)]
   expect_error(integrateSiteMixture(mixture = Invalid, VS30 = 360, Vref = 760, model = "ST20", order = 32L), "no matching Tn == 0 PGA component", fixed = TRUE)

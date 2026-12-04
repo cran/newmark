@@ -1,14 +1,13 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
 #' Yield coefficient that limits each realized displacement curve
 #'
-#' For every realization of one displacement model, finds the yield
-#' coefficient \eqn{k_{max}} at which the realized Newmark displacement
-#' equals each admissible displacement \eqn{D_a}, or the censored value
-#' that the rules below assign when no such equality exists on the grid
-#' (null demand, grid floor, rigid-block cap). The realizations stay
+#' For each realization of one displacement model, inverts its displacement
+#' curve for each admissible displacement \eqn{D_a}. The yield coefficient
+#' \eqn{k_{max}} follows the interpolation, floor, censoring and continuation
+#' rules below. The realizations stay
 #' separate and paired with their row of `Dn`; [summarizeKmax()] reduces
 #' them, alone or pooled with other models, to a mean and quantiles.
 #'
@@ -17,13 +16,16 @@
 #' coefficients \eqn{k_{y,1} < \dots < k_{y,J}} (g). Displacements below
 #' \eqn{10^{-4}} cm (one micron) are set to zero and the curve is replaced
 #' by its upper monotone envelope \eqn{\bar D_j = \max_{i \ge j} D_i},
-#' non-increasing in \eqn{k_y}. The coefficient \eqn{k_{max}} solves
-#' \eqn{\bar D(k_{max}) = D_a}:
+#' non-increasing in \eqn{k_y}. An interpolated root satisfies
+#' \eqn{\bar D(k_{max}) = D_a}. The rules for \eqn{k_{max}} are:
 #'
 #' - when \eqn{D_a > \bar D_1}, the ceiling of the realization, every
 #'   coefficient meets the target and \eqn{k_{max} = 0} (null demand);
 #' - between two positive envelope values, \eqn{\log k_{max}} is linear in
 #'   \eqn{\log \bar D};
+#' - when \eqn{D_a} equals an envelope value held at several nodes,
+#'   \eqn{k_{max}} is the first \eqn{k_y} of those nodes, also when that
+#'   value is the only positive one of the envelope;
 #' - below the smallest positive envelope value of a curve that reaches the
 #'   zero floor, \eqn{k_{max}} is the first \eqn{k_y} of that floor (the
 #'   resolution of the grid);
@@ -83,7 +85,7 @@
 #' @param Da Unique positive admissible displacements in cm.
 #' @return A data.table with one row per realization and `Da`: `IDn`,
 #'   `realization` (the row of `Dn`), `Da` (cm), `kmax` (g), the yield
-#'   coefficient at which that realization of the model reaches `Da`, and
+#'   coefficient assigned to that realization and target by the rules below, and
 #'   `beyond` (`TRUE` when the root comes from the model's continuation
 #'   beyond the grid or from the constant-AM88 inverse; `FALSE` for null
 #'   demand, interpolated roots and the grid floor).
@@ -155,7 +157,10 @@ RMAX <- 0.9999
   Positive <- Envelope > 0
   Tail <- which(!Positive)
   if (length(unique(Envelope[Positive])) < 2L) {
+    # One positive level over the floor: a target equal to the level is met
+    # from the first ky, a smaller one only at the first floored ky.
     kmax[Within] <- ky[Tail[[1L]]]
+    kmax[Da == Envelope[[1L]]] <- ky[[1L]]
     return(list(kmax = kmax, beyond = beyond))
   }
   DnLog <- rev(log(Envelope[Positive]))

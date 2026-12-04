@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -44,10 +44,12 @@ refineSiteSpectrum <- function(spectrum, VS30, Vref, model, orders, tolerance) {
     stop("tolerance must be one positive number")
   }
   Orders <- as.integer(orders)
-  Previous <- integrateSiteSpectrum(spectrum = spectrum, VS30 = VS30, Vref = Vref, model = model,
-                                    order = Orders[[1L]])
+  .checkSiteCondition(VS30 = VS30, Vref = Vref, model = model)
+  Previous <- .muffleSiteDomain(integrateSiteSpectrum(spectrum = spectrum, VS30 = VS30, Vref = Vref, model = model,
+                                                      order = Orders[[1L]]))
   for (n in Orders[-1L]) {
-    Current <- integrateSiteSpectrum(spectrum = spectrum, VS30 = VS30, Vref = Vref, model = model, order = n)
+    Current <- .muffleSiteDomain(integrateSiteSpectrum(spectrum = spectrum, VS30 = VS30, Vref = Vref, model = model,
+                                                       order = n))
     Change <- .relativeChange(Previous$SaF, Current$SaF)
     if (is.finite(Change) && Change <= tolerance) return(list(spectrum = Current, order = n, change = Change))
     Previous <- Current

@@ -29,6 +29,16 @@ test_that("subnormal tails are floored and crossings resolve at the grid", {
   expect_equal(Roots$kmax, c(Interior, 0.2, 0))
 })
 
+test_that("a target equal to a level of the envelope takes the first ky of that level", {
+  Single <- solveKmax(ky = c(0.1, 0.2, 0.3), Dn = matrix(c(1, 1, 0), nrow = 1L), PGA = NULL, model = "JB07",
+                      Da = c(0.5, 1, 2))
+  expect_equal(Single$kmax, c(0.3, 0.1, 0))
+  expect_false(any(Single$beyond))
+  Double <- solveKmax(ky = c(0.1, 0.2, 0.3, 0.4), Dn = matrix(c(2, 2, 1, 0), nrow = 1L), PGA = NULL, model = "JB07",
+                      Da = c(1, 2))
+  expect_equal(Double$kmax, c(0.3, 0.1))
+})
+
 test_that("roots below the drawn curve follow the closed form of each model", {
   Cases <- closedForm()
   for (model in c("BT07", "BM17", "BM19")) {

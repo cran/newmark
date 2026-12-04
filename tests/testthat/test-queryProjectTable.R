@@ -197,17 +197,13 @@ test_that("a kmaxTable query marks the rows whose kmax other than 0 is outside t
   expect_identical(as.data.frame(Query), data.frame(extrapolated = Expected, kmax = Stored$kmax))
 })
 
-test_that("the AM88 upper bound admits the last digits of the grid top of a mean PGA above 0.80 g", {
+test_that("an AM88 row is marked outside 0.1 to 0.9 of the mean PGA of its cell, both bounds inside", {
   Root <- newProductRoot()
   on.exit(unlink(Root, recursive = TRUE), add = TRUE)
   Site <- file.path(Root, "products", "TEST", "TST")
   dir.create(Site, recursive = TRUE)
-  # The grid of this PGA ends one unit in the last place above it; one grid
-  # step further lies beyond the bound.
-  PGA <- 2.721
-  Ky <- buildKyGrid(PGA = PGA, n = 30L)
-  expect_gt(Ky[[30L]], PGA)
-  Ky <- c(Ky, exp(2 * log(Ky[[30L]]) - log(Ky[[29L]])))
+  PGA <- 0.5
+  Ky <- c(0.09, 0.1, 0.5, 0.9, 0.91) * PGA
   saveRDS(data.table::data.table(IDg = "G1", IDm = "U1", p = "mean", ID = "TEST", TR = 100, ky = Ky, Dn = 1, Ts = 0.3,
                                  Vs30 = 360, IDn = "AM88", siteID = "TST", units.Dn = "cm"),
           file.path(Site, "DnTable.Rds"))
@@ -215,7 +211,7 @@ test_that("the AM88 upper bound admits the last digits of the grid top of a mean
                                             siteID = "TST", units.PGA = "g"),
                      file.path(Site, "PGATable.csv"), na = "NA")
   writeProductContract(Root, list(path = list(tables = "products"), Vref.gmdp = 760, ID.gmdp = "TEST"))
-  expect_equal(query(Root, "DnTable", siteID = "TST")$extrapolated, c(rep(0, 30L), 1))
+  expect_equal(query(Root, "DnTable", siteID = "TST")$extrapolated, c(1, 0, 0, 0, 1))
 })
 
 test_that("a DnTable query without the PGA of a cell stops naming the PGATable or the cells", {

@@ -2,45 +2,77 @@
 % Please edit documentation in R/evaluateUniformHazard.R
 \name{evaluateUniformHazard}
 \alias{evaluateUniformHazard}
-\title{Uniform-hazard ordinates of hazard curves at given return periods}
+\title{Uniform-hazard spectral accelerations at selected return periods}
 \usage{
 evaluateUniformHazard(curves, TR, by)
 }
 \arguments{
-\item{curves}{A table with columns \code{TR} (years), \code{Sa} (g) and the columns
-named in \code{by}.}
+\item{curves}{A data frame or \code{data.table} with return periods
+\code{TR} (\eqn{T_R}) in years, spectral accelerations \code{Sa}
+(\eqn{S_a}) in g, and the
+columns named in \code{by}.}
 
-\item{TR}{Finite positive return periods in years.}
+\item{TR}{Nonempty numeric vector of finite positive target return periods \eqn{T_R}
+in years.}
 
-\item{by}{Names of the columns of \code{curves} that identify one curve.}
+\item{by}{Character vector of distinct column names that identify a curve,
+such as \code{"Tn"} or \code{c("Tn", "p")}. The names must differ from
+\code{TR} and \code{Sa}.}
 }
 \value{
-A data.table with the \code{by} columns, \code{TR} and \code{Sa} (g), one row
-per curve and requested period, curves in order of first appearance
-and periods in the order given. A curve with fewer than two usable
-points stops the call.
+A \code{data.table} with one row per curve and requested return
+period. The grouping columns retain their input values and types.
+\code{TR} is the requested numeric return period \eqn{T_R} in years and \code{Sa}
+is the interpolated numeric spectral acceleration \eqn{S_a(T_R)} in g. Curves appear
+in input order and return periods in request order within each curve.
 }
 \description{
-Evaluates every hazard curve of a table at the requested return periods,
-which gives the ordinates of the uniform-hazard spectra of those curves.
+Evaluates each supplied hazard curve at the requested return periods. Group
+the curves by oscillator period to obtain the spectral accelerations of a
+uniform-hazard spectrum.
 }
-\section{Mathematics}{
+\details{
+For consecutive return periods \eqn{T_1,T_2} with spectral accelerations
+\eqn{S_1,S_2}, interpolation is linear in both logarithms. At a target
+return period \eqn{T_R} between the two points,
+\deqn{S_a(T_R) = \exp\left[\ln S_1 +
+  \frac{\ln(T_R/T_1)}{\ln(T_2/T_1)}\ln(S_2/S_1)\right].}{Sa(T_R) = exp(log(S1) + log(T_R/T1) * log(S2/S1) / log(T2/T1)).}
+Outside the curve, the nearest endpoint supplies the ordinate within a
+margin of \eqn{\max(0.5,10^{-4}T_{\max})}{max(0.5, 0.0001 * Tmax)}
+years. Here \eqn{T_{\max}} is the largest return period among the retained
+nodes of that curve and all requested periods.
+The result evaluates the given curve (for OpenQuake, a statistic curve of
+the logic tree) at the return period; the ordinate of a mean curve is not,
+in general, the mean of the ordinates.
+}
+\section{Conditions}{
 
-For one curve with points \eqn{(TR_i, S_{a,i})}, only points with finite
-positive \eqn{TR} and \eqn{S_a} are used, and points sharing a \eqn{TR}
-keep the largest \eqn{S_a} (a message reports it when their ordinates
-differ beyond 12 significant digits). The ordinate at each requested
-\eqn{TR_o} is the log-log linear interpolation
-\deqn{S_a(TR_o) = \exp L\left(\ln TR_o;\ \ln TR_i, \ln S_{a,i}\right),}
-with \eqn{L} piecewise linear. A requested period may lie outside the
-curve's range by at most \eqn{\max(0.5, 10^{-4}\max(TR_i, TR_o))} years,
-where the end ordinate is taken; beyond that margin the call stops rather
-than extrapolate. The result evaluates the given curve (for OpenQuake, a
-statistic curve of the logic tree) at the return period; the ordinate of
-a mean curve is not, in general, the mean of the ordinates.
+The call stops if \code{curves} is not a data frame or lacks \code{TR},
+\code{Sa}, or any column named in \code{by}. It also stops for an invalid
+grouping column or an invalid target period.
+Within each curve it discards nonfinite or nonpositive pairs of
+\code{TR} and \code{Sa}. At a repeated return period it keeps the largest
+\code{Sa} and emits a \code{moduleNote} if the accelerations differ when
+rounded to 12 significant digits. Fewer than two distinct usable return
+periods, a target beyond the endpoint margin, or a nonfinite interpolated
+logarithm stops the call and identifies the curve. An out-of-range error
+also reports the requested and available ranges. The calculation runs in memory.
 }
 
 \examples{
-# The rows of one period Tn form one hazard curve.
-evaluateUniformHazard(VancouverSpectra, TR = c(100, 2475), by = "Tn")
+Spectrum <- evaluateUniformHazard(VancouverSpectra, TR = c(100, 2475), by = "Tn")
+# Read the peak ground acceleration (g) for the two return periods.
+Spectrum[Spectrum$Tn == 0, c("TR", "Sa")]
+
+}
+\references{
+Baker, J. W. (2008). \emph{An Introduction to Probabilistic Seismic Hazard
+Analysis (PSHA)}, Section 2.4 (construction of the uniform-hazard spectrum).
+
+GEM (2022). \emph{The OpenQuake-engine User Manual}, Section 2.3.3, p. 57
+(statistical hazard curves across logic-tree realizations).
+}
+\seealso{
+\code{\link[=readHazardWorkbook]{readHazardWorkbook()}} supplies curves that can be grouped by
+oscillator period and sheet label.
 }

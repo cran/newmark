@@ -10,8 +10,10 @@ integrateSiteMixture(mixture, VS30, Vref, model, order)
 \item{mixture}{A table with one row per \verb{(Tn, k)} and columns \code{Tn} (oscillator period, s),
 \code{k} (component label), \code{muLn}, \code{sigmaLn} (natural-log location and
 scale, \code{sigmaLn} non-negative) and \code{w} (positive weights summing to one
-at every period). It must hold the PGA rows (\code{Tn == 0}), and every
-component used at another period must have a PGA row of the same label.}
+at every period; a weight of zero or less stops the call naming its
+row, and a component without weight is left out of the table). It must
+hold the PGA rows (\code{Tn == 0}), and every component used at another
+period must have a PGA row of the same label.}
 
 \item{VS30}{One target velocity in m/s.}
 

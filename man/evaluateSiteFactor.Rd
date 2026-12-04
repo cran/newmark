@@ -67,7 +67,10 @@ V_2))^2} below 2000 m/s, \eqn{\sigma_u (1 - \ln(v/2000)/\ln 1.5)} up to
 3000 m/s and 0 above (Stewart et al. 2020, Eq. 4); the nonlinear
 dispersion is \eqn{\sigma_{f2} F_{Rk}} with \eqn{\sigma_{f2} = \sigma_c}
 below 300 m/s, \eqn{\sigma_c (1 - \ln(v/300)/\ln(1000/300))} below
-1000 m/s and 0 above. For \code{Vref} = 760 m/s
+1000 m/s and 0 above. The published range of the model starts at
+\eqn{V_{S30} = 200} m/s (Stewart et al. 2020, p. 23): a lower velocity is
+evaluated with the same expressions and a warning, which an operation
+that evaluates the factor many times signals once. For \code{Vref} = 760 m/s
 \deqn{\mu = f_{lin}(V_{S30}) - f_{lin}(760) + (f_2(V_{S30}) - f_2(760))
   F_{Rk}, \quad \sigma = \sqrt{\sigma_{lin}^2(V_{S30}) +
   (\sigma_{f2}(V_{S30}) F_{Rk})^2},}
@@ -78,7 +81,10 @@ root sum of squares.
 
 \emph{Model \code{"ST17"}.} The coefficients are interpolated linearly in
 \eqn{T_n} from the tables of PEER 2017/04 (linear part, \eqn{F_{760}}) and
-2017/05 (nonlinear part, Table 2.1). The linear mean is
+2017/05 (nonlinear part, Table 2.1). The tables of the library end at
+20 s, where they repeat the values of their last period before it (5 s for
+the linear part, 10 s for the nonlinear part and \eqn{F_{760}}); a period
+above 20 s is clamped to 20 s with a warning. The linear mean is
 \eqn{c \ln(V_1/760)}, \eqn{c \ln(V_{S30}/760)} or
 \eqn{c \ln(V_2/760) + (c/2) \ln(V_{S30}/V_2)} below \eqn{V_1}, up to
 \eqn{V_2} and above; the nonlinear mean is

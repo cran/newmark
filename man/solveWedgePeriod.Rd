@@ -66,19 +66,19 @@ motion \eqn{u = U(z) e^{i \omega t}} (\code{eq-free-harmonic}), multiplying by
 \eqn{z v} with \eqn{v(H) = 0} and integrating by parts, the crest term
 vanishes by the free condition and
 \deqn{\int_h^H G\, z\, U' v'\, dz = \omega^2 \int_h^H \rho\, z\, U v\, dz,}
-a regular Sturm-Liouville problem with weight \eqn{z} whose smallest
-eigenvalue gives \eqn{T_s = 2\pi/\omega_1}. The layers of the realization
+a Sturm-Liouville problem whose smallest eigenvalue gives
+\eqn{T_s = 2\pi/\omega_1}. It is regular for \eqn{h > 0}. At
+\eqn{h = 0}, both the stiffness coefficient \eqn{Gz} and the weight
+\eqn{\rho z} vanish at the apex, a singular endpoint. The layers of the realization
 are stacked from the crest, \eqn{z = h} plus the depth below it, in the
 order of their midpoint depths, with \eqn{G_k = \rho_k V_k^2} and
 \eqn{\rho_k = \gamma_k / g} constant in each; their thicknesses must add up
 to \eqn{H_s}.
 
 With \eqn{\lambda_o = 0} the crest is the apex, where the width and the
-crest term vanish with \eqn{z} itself. The problem stays well posed in the
-energy space: the stiffness and mass of the first element remain positive,
-and the branch \eqn{Y_q} of the general solution (\code{eq-free-solution}) has
-infinite energy \eqn{\int G z U'^2 dz} at \eqn{z = 0}, so the Galerkin
-solution converges to the regular branch, the paper's untruncated case.
+crest term vanish with \eqn{z} itself. The integrated stiffness and mass of the first element remain
+positive. In the untruncated analytic solution the branch \eqn{Y_q}
+has infinite energy \eqn{\int G z U'^2 dz} at \eqn{z = 0}.
 The mesh starts at the apex, with no offset; the package tests reproduce
 the untruncated periods of Table 7 of the paper (printed page 172).
 }
@@ -127,13 +127,11 @@ triangle of ones. The Cholesky reduction gives the symmetric matrix
 \deqn{B = U^{-T} M U^{-1} = D^{-1/2} S D^{-1/2},\qquad
       S_{ij} = c_{\min(i, j)}\ (i \neq j),\qquad S_{ii} = c_i - M_{i, i+1},}
 with \eqn{c_i} the consistent mass from the top to node \eqn{i} (the
-cumulative row sums of \eqn{M}). The eigenvalues of \eqn{B} are
-\eqn{1/\omega^2}, so the fundamental mode is its largest eigenvalue
-\eqn{\mu_1}, computed by the direct symmetric solver
-\code{eigen(symmetric = TRUE)}, and \eqn{T = 2\pi\sqrt{\mu_1}}; no iterative
-solver or convergence loop is involved. Every entry of \eqn{S} is a sum
-of positive masses, and the largest eigenvalue of a symmetric matrix is
-resolved to relative machine precision.
+cumulative row sums of \eqn{M}). Each eigenvalue of \eqn{B} equals
+\eqn{1/\omega^2}. On each mesh the package requests only the eigenvalues
+from R's symmetric eigensolver and uses the largest, \eqn{\mu_1}, to
+obtain \eqn{T = 2\pi\sqrt{\mu_1}}. The underlying LAPACK routine may
+iterate internally. The entries of \eqn{S} are sums of positive masses.
 
 The discretisation is a Rayleigh-Ritz method: the numerical period never
 exceeds the exact period of the layered beam, and it does not decrease

@@ -13,11 +13,16 @@ classifySite(VS30)
 A character vector of class identifiers aligned with \code{VS30}.
 }
 \description{
-Classifies \eqn{V_{S30}} by the intervals of ASCE/SEI 7-22 Table 20.2-1:
-A at or above 1500 m/s, B from 910, BC from 640, C from 440, CD from 300,
-D from 210, DE from 150 and E below 150 m/s. The lower bound of each
-interval belongs to it. Class F requires site-specific criteria and is not
-assigned from a velocity.
+Assigns the class names of ASCE/SEI 7-22 Table 20.2-1 to \eqn{V_{S30}}
+by the cuts of the library in m/s: A at or above 1500 m/s, B from 910, BC
+from 640, C from 440, CD from 300, D from 210, DE from 150 and E below
+150 m/s. The lower bound of each interval belongs to it, so a velocity
+equal to a cut takes the stiffer class. The cuts are the rounded m/s
+values of \link{SiteClass}, whose ft/s column (500, 700, 1000, 1450, 2100,
+3000 and 5000 ft/s) converts to 152.4, 213.36, 304.8, 441.96, 640.08,
+914.4 and 1524 m/s: a velocity between a cut and that conversion, such
+as 302.4 m/s, is CD here and D by the ft/s column. Class F requires
+site-specific criteria and is not assigned from a velocity.
 }
 \examples{
 classifySite(c(120, 150, 790, 910, 3000))

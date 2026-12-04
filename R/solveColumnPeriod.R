@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -56,13 +56,11 @@
 #' \deqn{B = U^{-T} M U^{-1} = D^{-1/2} S D^{-1/2},\qquad
 #'       S_{ij} = c_{\min(i, j)}\ (i \neq j),\qquad S_{ii} = c_i - M_{i, i+1},}
 #' with \eqn{c_i} the consistent mass from the top to node \eqn{i} (the
-#' cumulative row sums of \eqn{M}). The eigenvalues of \eqn{B} are
-#' \eqn{1/\omega^2}, so the fundamental mode is its largest eigenvalue
-#' \eqn{\mu_1}, computed by the direct symmetric solver
-#' `eigen(symmetric = TRUE)`, and \eqn{T = 2\pi\sqrt{\mu_1}}; no iterative
-#' solver or convergence loop is involved. Every entry of \eqn{S} is a sum
-#' of positive masses, and the largest eigenvalue of a symmetric matrix is
-#' resolved to relative machine precision.
+#' cumulative row sums of \eqn{M}). Each eigenvalue of \eqn{B} equals
+#' \eqn{1/\omega^2}. On each mesh the package requests only the eigenvalues
+#' from R's symmetric eigensolver and uses the largest, \eqn{\mu_1}, to
+#' obtain \eqn{T = 2\pi\sqrt{\mu_1}}. The underlying LAPACK routine may
+#' iterate internally. The entries of \eqn{S} are sums of positive masses.
 #'
 #' The discretisation is a Rayleigh-Ritz method: the numerical period never
 #' exceeds the exact period of the layered beam, and it does not decrease

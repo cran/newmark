@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -45,7 +45,10 @@
 #' 3000 m/s and 0 above (Stewart et al. 2020, Eq. 4); the nonlinear
 #' dispersion is \eqn{\sigma_{f2} F_{Rk}} with \eqn{\sigma_{f2} = \sigma_c}
 #' below 300 m/s, \eqn{\sigma_c (1 - \ln(v/300)/\ln(1000/300))} below
-#' 1000 m/s and 0 above. For `Vref` = 760 m/s
+#' 1000 m/s and 0 above. The published range of the model starts at
+#' \eqn{V_{S30} = 200} m/s (Stewart et al. 2020, p. 23): a lower velocity is
+#' evaluated with the same expressions and a warning, which an operation
+#' that evaluates the factor many times signals once. For `Vref` = 760 m/s
 #' \deqn{\mu = f_{lin}(V_{S30}) - f_{lin}(760) + (f_2(V_{S30}) - f_2(760))
 #'   F_{Rk}, \quad \sigma = \sqrt{\sigma_{lin}^2(V_{S30}) +
 #'   (\sigma_{f2}(V_{S30}) F_{Rk})^2},}
@@ -56,7 +59,10 @@
 #'
 #' *Model `"ST17"`.* The coefficients are interpolated linearly in
 #' \eqn{T_n} from the tables of PEER 2017/04 (linear part, \eqn{F_{760}}) and
-#' 2017/05 (nonlinear part, Table 2.1). The linear mean is
+#' 2017/05 (nonlinear part, Table 2.1). The tables of the library end at
+#' 20 s, where they repeat the values of their last period before it (5 s for
+#' the linear part, 10 s for the nonlinear part and \eqn{F_{760}}); a period
+#' above 20 s is clamped to 20 s with a warning. The linear mean is
 #' \eqn{c \ln(V_1/760)}, \eqn{c \ln(V_{S30}/760)} or
 #' \eqn{c \ln(V_2/760) + (c/2) \ln(V_{S30}/V_2)} below \eqn{V_1}, up to
 #' \eqn{V_2} and above; the nonlinear mean is
@@ -123,7 +129,35 @@ evaluateSiteFactor <- function(PGA, Tn, VS30, Vref, model) {
   if (!is.numeric(Vref) || length(Vref) != 1L || !is.finite(Vref) || Vref <= 0) {
     stop("Vref must be one finite positive velocity")
   }
+  .warnSiteDomain(VS30 = VS30, Vref = Vref, model = model, operation = "evaluateSiteFactor")
   invisible(TRUE)
+}
+
+# Lower bound in m/s of the published range of ST20 (Stewart et al. 2020, p. 23).
+VS30MIN <- 200
+
+# Signals that ST20 is evaluated below its published range: the velocity of
+# one site condition, or how many of the site profiles of an operation. The
+# reference condition (VS30 == Vref) is the unit factor and is not evaluated.
+# Every operation reports its site condition once, as it validates it, and
+# evaluates the operations it calls under .muffleSiteDomain().
+.warnSiteDomain <- function(VS30, Vref, model, operation, unit = NULL) {
+  Below <- model == "ST20" & VS30 < VS30MIN & VS30 != Vref
+  if (!any(Below)) return(invisible())
+  if (length(VS30) == 1L) {
+    .warn("VS30 = ", VS30, " m/s is below the ", VS30MIN, " m/s lower bound of ST20; the site factor is an extrapolation.",
+          operation = operation, unit = unit, subclass = "siteDomainWarning")
+    return(invisible())
+  }
+  .warn(sum(Below), " of the ", length(VS30), " site profiles have VS30 below the ", VS30MIN,
+        " m/s lower bound of ST20; their site factors are extrapolations.",
+        operation = operation, unit = unit, count = sum(Below), total = length(VS30), subclass = "siteDomainWarning")
+  invisible()
+}
+
+# Evaluates expr without the site-domain warnings of the operations it calls.
+.muffleSiteDomain <- function(expr) {
+  withCallingHandlers(expr, siteDomainWarning = function(w) invokeRestart("muffleWarning"))
 }
 
 .siteFactorST20 <- function(PGA, Tn, VS30, Vref) {
@@ -191,6 +225,10 @@ evaluateSiteFactor <- function(PGA, Tn, VS30, Vref, model) {
 }
 
 .siteFactorST17 <- function(PGA, Tn, VS30, Vref) {
+  if (Tn > 20) {
+    .warn("Tn = ", Tn, " s exceeds the 20 s tables of ST17; clamped to 20 s.", operation = "evaluateSiteFactor")
+    Tn <- 20
+  }
   # Coefficient tables of PEER 2017/04 (linear part, F760) and 2017/05
   # (nonlinear part, Table 2.1), interpolated linearly in Tn.
   at <- function(x, y) stats::approxfun(x = x, y = y, ties = mean)(Tn)

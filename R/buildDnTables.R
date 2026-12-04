@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -127,6 +127,8 @@ buildDnTables <- function(rock, MCE, shear, modelID, siteID, TR, Vref, Mw, NS, w
   Profiles <- .checkDnProfiles(draws, shear = Shear, Vref = Vref)[realization <= NS]
   Rock <- .checkDnRock(rock, modelID, siteID, Vref, Family, 1.5 * max(Profiles$Ts))
   Mce <- .checkDnMCE(MCE, siteID, Vref, 1.5 * max(Profiles$Ts))
+  .warnSiteDomain(VS30 = c(Shear$VS30, round(Profiles$VS30)), Vref = Vref, model = "ST20", operation = "buildDnTables",
+                  unit = siteID)
   LIST <- lapply(c(Family, NA_real_), function(tr) {
     Demand <- if (is.na(tr)) "MCE" else modelID
     Records <- .amplifyDemand(if (is.na(tr)) Mce else Rock[TR == tr, .(Tn, k, muLn, sigmaLn, w)],
@@ -149,11 +151,13 @@ buildDnTables <- function(rock, MCE, shear, modelID, siteID, TR, Vref, Mw, NS, w
   Velocities <- unique(c(shear$VS30, round(draws$VS30)))
   Spectra <- lapply(Velocities, function(v) {
     if (IsAnalytic) {
-      return(refineSiteMixture(rockSpectrum, VS30 = v, Vref = Vref, model = "ST20", levels = DNLEVELS,
-                               orders = c(16L, 32L, 64L, 128L, 256L), tolerance = 2e-3)$mixture)
+      return(.muffleSiteDomain(refineSiteMixture(rockSpectrum, VS30 = v, Vref = Vref, model = "ST20", levels = DNLEVELS,
+                                                 orders = c(16L, 32L, 64L, 128L, 256L), tolerance = 2e-3))$mixture)
     }
-    refineSiteSpectrum(rockSpectrum, VS30 = v, Vref = Vref, model = "ST20", orders = c(32L, 64L, 128L, 256L),
-                       tolerance = 2e-3)$spectrum[, .(Tn = as.numeric(Tn), p = as.character(p), Sa = as.numeric(SaF))]
+    .muffleSiteDomain(refineSiteSpectrum(rockSpectrum, VS30 = v, Vref = Vref, model = "ST20",
+                                         orders = c(32L, 64L, 128L, 256L),
+                                         tolerance = 2e-3))$spectrum[, .(Tn = as.numeric(Tn), p = as.character(p),
+                                                                         Sa = as.numeric(SaF))]
   })
   LIST <- lapply(seq_len(nrow(shear)), function(i) {
     Spectrum <- Spectra[[match(shear$VS30[[i]], Velocities)]]

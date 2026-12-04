@@ -2,40 +2,72 @@
 % Please edit documentation in R/readHazardWorkbook.R
 \name{readHazardWorkbook}
 \alias{readHazardWorkbook}
-\title{Hazard curves of a user workbook}
+\title{Hazard curves from an Excel workbook}
 \usage{
 readHazardWorkbook(file, IT)
 }
 \arguments{
-\item{file}{Path of the \code{.xlsx} workbook.}
+\item{file}{Character string giving the path to an \code{.xlsx} workbook.
+Sheet names start with \code{p=}, followed by the curve label. On each
+selected sheet, \code{Tn} holds oscillator periods \eqn{T_n} in seconds.
+The other column names are spectral accelerations \eqn{S_a} in g and their
+cells contain annual exceedance rates \eqn{\lambda} in inverse years.}
 
-\item{IT}{Investigation time in years over which the probabilities of
-exceedance are stated, finite and positive.}
+\item{IT}{One finite positive number giving the investigation time \eqn{IT} in years.}
 }
 \value{
-A data.table with one row per positive cell: \code{Tn} (s), \code{p} (the
-sheet's kind; a numeric kind written as a number, text otherwise), \code{IT}
-(years), \code{Sa} (g), \code{POE}, \code{AEP} (1/year) and \code{TR} (years). Sheets
-without intensity columns are skipped with a warning.
+A \code{data.table} with one row per retained cell, in these columns:
+\describe{
+\item{\code{Tn}}{Oscillator period in seconds. Its type comes from the workbook.}
+\item{\code{p}}{Character curve label from the sheet name. A numeric label such as \code{0.840} becomes \code{"0.84"}.}
+\item{\code{IT}}{Numeric investigation time in years.}
+\item{\code{Sa}}{Numeric spectral acceleration in g, from the column name.}
+\item{\code{POE}}{Numeric probability \eqn{P_{IT}} of at least one exceedance during \code{IT}.}
+\item{\code{AEP}}{Annual exceedance rate \eqn{\lambda} in inverse years, numeric for numeric cells.}
+\item{\code{TR}}{Numeric return period \eqn{T_R} in years.}
+}
 }
 \description{
-Reads hazard curves tabulated by hand in an Excel workbook: one sheet per
-curve kind named \verb{p=<kind>} (for example \code{p=mean} or \code{p=0.84}), a column
-\code{Tn} with oscillator periods in seconds and one column per intensity level
-in g, named by the level, holding annual rates of exceedance. Reading
-needs the suggested package readxl.
+Reads annual exceedance rates from a local workbook, retaining the
+oscillator period and sheet label for each rate. Each rate is paired with
+the probability of exceedance over the investigation time and its return
+period.
 }
-\section{Mathematics}{
+\details{
+Only cells with a positive rate contribute a row. Under Poisson occurrence,
+the probability of exceedance during the investigation time and the return
+period are
+\deqn{P_{IT} = 1 - \exp(-\lambda\,IT), \qquad T_R = 1/\lambda.}{P_IT = 1 - exp(-lambda * IT), T_R = 1/lambda.}
+The curves are taken as supplied: the workbook states which statistic of the hazard each sheet holds.
+The sheet supplies the curve label \code{p}. The calculated probability is
+returned separately in \code{POE}.
+}
+\section{Conditions}{
 
-Each cell is an annual rate \eqn{AEP} at the intensity level of its
-column; \code{\link[=convertAEP]{convertAEP()}} gives the probability of exceedance over the
-investigation time \code{IT} and the return period \eqn{1/AEP}. Cells with a
-rate that is not positive are dropped. The curves are taken as supplied:
-the workbook states which statistic of the hazard each sheet holds.
+Reading the workbook requires \pkg{readxl}. A missing file, an invalid
+\code{IT}, no sheets starting with \code{p=}, or a selected sheet without
+\code{Tn} stops the call. A sheet with only \code{Tn} is skipped with a
+\code{moduleWarning} that identifies the sheet. If all selected sheets are
+skipped, the result has zero rows and the seven columns, with a numeric \code{Tn}. A nonnumeric intensity
+heading gives \code{NA} in \code{Sa} for retained cells in that column.
 }
 
 \examples{
-# The mean hazard curves of the package tests: five periods by 39 levels, sheet p=mean.
-Workbook <- system.file("extdata", "hazardWorkbook.xlsx", package = "newmark")
-if (requireNamespace("readxl", quietly = TRUE)) readHazardWorkbook(Workbook, IT = 50)
+if (requireNamespace("readxl", quietly = TRUE)) {
+  Workbook <- system.file("extdata", "hazardWorkbook.xlsx", package = "newmark")
+  Curves <- readHazardWorkbook(file = Workbook, IT = 50)
+  # Read the tabulated point nearest 475 years on the mean PGA curve.
+  Curve <- Curves[Curves$Tn == 0 & Curves$p == "mean", ]
+  print(Curve[which.min(abs(Curve$TR - 475)), c("Sa", "AEP", "POE", "TR")])
+}
+
+}
+\references{
+Baker, J. W. (2008). \emph{An Introduction to Probabilistic Seismic Hazard
+Analysis (PSHA)}, Section 2.3 (conversion of the tabulated rates to
+exceedance probabilities and mean return periods).
+}
+\seealso{
+\code{\link[=convertAEP]{convertAEP()}} for the conversion of annual rates.
+\code{\link[=evaluateUniformHazard]{evaluateUniformHazard()}} for spectral ordinates at selected return periods.
 }

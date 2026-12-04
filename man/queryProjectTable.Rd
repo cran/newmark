@@ -61,11 +61,7 @@ gives its model at the mean PGA of the scenario (for \code{DnTable}, that of
 the \code{PGATable} of its site, whose absence stops the query naming the
 file) or, for a tree (\code{ensemble}, \code{rigid}, \code{flexible}), the range of any
 of its models stored for the same site, scenario, geometry and material,
-and 0 otherwise. The upper bound of \code{AM88}, the mean PGA, is compared with
-a relative tolerance of \code{1e-9}: when that PGA exceeds 0.80 g the grid of
-\code{\link[=buildKyGrid]{buildKyGrid()}} ends at it, and its last point can exceed the PGA, as
-computed or as rounded in the CSV of \code{PGATable}, in the last significant
-digits. \code{where} filters the column and \code{columns} selects it as a stored
+and 0 otherwise. \code{where} filters the column and \code{columns} selects it as a stored
 column.
 }
 \examples{

@@ -54,11 +54,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Alejandro Verri Kozlowski \email{averri@fi.uba.ar} [copyright holder]
+\strong{Maintainer}: Alejandro Daniel Verri \email{averri@fi.uba.ar} [copyright holder]
 
 Authors:
 \itemize{
-  \item Alejandro Verri Kozlowski \email{averri@fi.uba.ar} [copyright holder]
+  \item Alejandro Daniel Verri \email{averri@fi.uba.ar} [copyright holder]
 }
 
 }

@@ -32,7 +32,8 @@ when \eqn{T_{max} < 0.2} and \eqn{C_2 = 0} otherwise,
 and the correlation is \eqn{C_2} when \eqn{T_{max} < 0.109}, \eqn{C_1}
 when \eqn{T_{min} > 0.109}, \eqn{\min(C_2, C_4)} when
 \eqn{T_{max} < 0.2} and \eqn{C_4} otherwise, tried in that order. The
-coefficient is symmetric in the two periods. The fit is calibrated for
+coefficient is symmetric in the two periods and is exactly 1 when they
+are equal. The fit is calibrated for
 periods from 0.01 to 10 s; a pair outside that range is still evaluated
 and a warning is signalled. As in \code{newmark} 1.7.1, a period of zero or less
 stands for peak ground acceleration and is evaluated at 0.01 s, a

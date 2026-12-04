@@ -24,7 +24,10 @@ test_that("integrateSiteSpectrum resolves the steep S2L1W upper tail as newmark 
   skip_on_cran()
   Reference <- siteReference()
   Spectra <- lapply(c(64, 128, 256), function(Order) {
-    integrateSiteSpectrum(Reference$steep, VS30 = 180, Vref = 760, model = "ST20", order = Order)
+    # 180 m/s lies below the published range of ST20: each call reports it once.
+    expect_warning(OUT <- integrateSiteSpectrum(Reference$steep, VS30 = 180, Vref = 760, model = "ST20", order = Order),
+                   "^VS30 = 180 m/s is below the 200 m/s lower bound of ST20", class = "siteDomainWarning")
+    OUT
   })
   expectReproduces(siteColumns(Spectra[[1L]]), siteColumns(Reference$steep64))
   expectReproduces(siteColumns(Spectra[[2L]]), siteColumns(Reference$steep128))

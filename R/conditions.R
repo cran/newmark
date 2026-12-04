@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -18,9 +18,10 @@
 }
 
 # A recoverable anomaly, with the same fields. Like warning() with
-# call. = FALSE, it names no call.
-.warn <- function(..., operation, phase = NULL, unit = NULL, path = NULL, count = NULL, total = NULL) {
-  warning(warningCondition(.makeMessage(...), class = "moduleWarning", operation = operation, phase = phase,
+# call. = FALSE, it names no call. `subclass` precedes moduleWarning for a
+# warning that a caller handles apart from the others.
+.warn <- function(..., operation, phase = NULL, unit = NULL, path = NULL, count = NULL, total = NULL, subclass = NULL) {
+  warning(warningCondition(.makeMessage(...), class = c(subclass, "moduleWarning"), operation = operation, phase = phase,
                            unit = unit, path = path, count = count, total = total))
 }
 

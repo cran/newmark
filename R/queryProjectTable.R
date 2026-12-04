@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -39,11 +39,7 @@
 #' the `PGATable` of its site, whose absence stops the query naming the
 #' file) or, for a tree (`ensemble`, `rigid`, `flexible`), the range of any
 #' of its models stored for the same site, scenario, geometry and material,
-#' and 0 otherwise. The upper bound of `AM88`, the mean PGA, is compared with
-#' a relative tolerance of `1e-9`: when that PGA exceeds 0.80 g the grid of
-#' [buildKyGrid()] ends at it, and its last point can exceed the PGA, as
-#' computed or as rounded in the CSV of `PGATable`, in the last significant
-#' digits. `where` filters the column and `columns` selects it as a stored
+#' and 0 otherwise. `where` filters the column and `columns` selects it as a stored
 #' column.
 #'
 #' @param file,root As for [listProjectTables()].
@@ -131,7 +127,7 @@ queryProjectTable <- function(file, root, table, siteID, where, columns) {
 }
 
 # The scenario, geometry and material of a row of DnTable or kmaxTable: the
-# cell whose mean PGA bounds AM88.
+# cell whose mean PGA scales the bounds of AM88.
 CELLKEY <- c("siteID", "ID", "TR", "IDg", "IDm")
 
 # Whether the yield acceleration `ky` (g) of each row of a DnTable or
@@ -148,12 +144,6 @@ CELLKEY <- c("siteID", "ID", "TR", "IDg", "IDm")
   Ranges <- Ranges[Branches, on = c(CELLKEY, member = "IDn"), nomatch = NULL]
   Ranges[cells, on = CELLKEY, PGA := i.PGA]
   Limits <- unique(Ranges[, .(PGA)])[, buildKyLimits(PGA), by = PGA]
-  # The upper bound of AM88 is the mean PGA, at which the grid of
-  # buildKyGrid() ends when it exceeds 0.80 g; that last point can exceed the
-  # PGA, as computed or as rounded in PGATable.csv, in the last significant
-  # digits, so the bound admits a relative excess of 1e-9. The other bounds
-  # are compared exactly.
-  Limits[IDn == "AM88", kyMax := kyMax * (1 + 1e-9)]
   Ranges <- Ranges[Limits, on = c("PGA", member = "IDn"), nomatch = NULL][
     , .(kyMin = max(kyMin), kyMax = min(kyMax)), by = c(CELLKEY, "IDn")]
   Bounds <- Ranges[table, on = c(CELLKEY, "IDn"), .(kyMin, kyMax)]

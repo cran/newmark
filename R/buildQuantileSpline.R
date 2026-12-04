@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -21,10 +21,11 @@
 #' argument is clamped to \eqn{[0, 1]}; between 0 and the first tabulated
 #' probability, and between the last one and 1, the end pieces of the
 #' spline extrapolate. The monotonicity filter constrains the spline between
-#' the tabulated knots only: an end piece can descend (observed on the tail
-#' fixture of the site-response tests above \eqn{u = 0.9916}, on no slice
-#' the products sample). A change of the end pieces is a separate
-#' scientific candidate.
+#' the tabulated knots only: an end piece can descend, as it does above
+#' \eqn{u = 0.9916} on the tail fixture of the site-response tests.
+#' [sampleSpectra()] samples a quantile spectrum untruncated and evaluates
+#' the end pieces; [integrateSiteSpectrum()] and [simulateSiteSpectrum()]
+#' continue both tails by the adjacent secant slopes instead.
 #'
 #' @param quantiles A table with the probability levels `p` (numbers
 #'   strictly between 0 and 1, or text that converts to them) and the finite

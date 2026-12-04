@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -574,8 +574,9 @@ PATHKEYS <- c("tables", "data", "uhs", "calc")
     Products <- buildDnTables(Rock, MCE = Inputs$MCE, shear = shear, modelID = plan$model, siteID = Site,
                               TR = plan$TR, Vref = plan$Vref, Mw = plan$Mw, NS = plan$NS, weights = plan$weights,
                               zTrunc = plan$truncation, workers = Workers, draws = Inputs$draws)
-    Products$PGATable <- buildPGATable(Rock, MCE = Inputs$MCE, shear = shear, modelID = plan$model,
-                                       siteID = Site, TR = plan$TR)
+    # buildDnTables() has reported the site profiles of this site.
+    Products$PGATable <- .muffleSiteDomain(buildPGATable(Rock, MCE = Inputs$MCE, shear = shear, modelID = plan$model,
+                                                         siteID = Site, TR = plan$TR))
     Group <- Destinations[Destinations$siteID %in% Site]
     .createDirectory(dirname(Group$file[[1L]]))
     .publishGroup(ledger, Group, Products[Group$product])

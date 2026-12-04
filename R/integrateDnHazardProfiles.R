@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -87,9 +87,11 @@ integrateDnHazardProfiles <- function(curves, profiles, ky, Mw, weights, Da, IT,
   Components <- data.table(Ts = rep(as.numeric(profiles$Ts), each = length(V)),
                            VS30 = rep(as.numeric(profiles$VS30), each = length(V)),
                            ky = rep(as.numeric(ky$ky), length(W)), w = rep(W, each = length(V)) * rep(V, length(W)))
+  .warnSiteDomain(VS30 = as.numeric(profiles$VS30), Vref = Vref, model = siteModel, operation = "integrateDnHazardProfiles")
   LIST <- lapply(seq_len(nrow(Components)), function(i) {
-    OUT <- integrateDnHazard(curves, ky = Components$ky[[i]], Ts = Components$Ts[[i]], VS30 = Components$VS30[[i]],
-                             Vref = Vref, Mw = Mw, weights = weights, Da = Da, IT = IT, TR = TR, siteModel = siteModel)
+    OUT <- .muffleSiteDomain(integrateDnHazard(curves, ky = Components$ky[[i]], Ts = Components$Ts[[i]],
+                                               VS30 = Components$VS30[[i]], Vref = Vref, Mw = Mw, weights = weights,
+                                               Da = Da, IT = IT, TR = TR, siteModel = siteModel))
     OUT$summary[, `:=`(ky = NULL, extrapolated = as.numeric(any(OUT$models$extrapolated == 1)))]
   })
   Components <- cbind(Components, rbindlist(LIST))

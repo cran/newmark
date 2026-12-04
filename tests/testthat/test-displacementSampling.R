@@ -35,6 +35,18 @@ test_that("correlateResiduals reproduces the 1.7.1 coefficients and keeps its co
   expect_error(correlateResiduals(Tn = c(0.1, 0.2), T0 = c(0.1, 0.2, 0.3)), "equal length")
 })
 
+test_that("equal periods have unit correlation and their matrix enters sampleSpectra", {
+  Periods <- c(0, 0.39, 0.45)
+  expect_identical(correlateResiduals(Tn = Periods, T0 = Periods), c(1, 1, 1))
+  expect_identical(correlateResiduals(Tn = 0, T0 = 0.01), 1)
+  expect_warning(Below <- correlateResiduals(Tn = 0.0099, T0 = 0.0099), "0.01 to 10 s", class = "moduleWarning")
+  expect_identical(Below, 1)
+  set.seed(42)
+  OUT <- sampleSpectra(samplerQuantiles(Periods, c(0.80, 0.55, 0.42)), Tn = Periods,
+                       correlation = outer(Periods, Periods, correlateResiduals), NS = 3L, zTrunc = NA)
+  expect_identical(nrow(OUT), 9L)
+})
+
 test_that("sampleSpectra reproduces the 1.7.1 quantile draws in any row order", {
   R <- reference()
   Q <- samplerQuantiles(c(0, 0.6, 0.9), c(0.80, 0.55, 0.42))

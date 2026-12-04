@@ -1,3 +1,60 @@
+# newmark 1.14.1
+
+* `convertAEP()` stops when any annual rate is negative. It returned a
+  negative probability and a negative return period for such a rate.
+  Zero and missing rates are converted as before.
+* `readHazardWorkbook()` returns zero rows with its seven columns when
+  every selected sheet holds periods only. It returned a table without
+  columns.
+* `correlateResiduals()` returns exactly 1 for two equal periods. From
+  0.109 s it returned 0.99999999999999989, so `sampleSpectra()` refused
+  the matrix `outer(Tn, Tn, correlateResiduals)`. Coefficients between
+  different periods are unchanged.
+* `solveKmax()` assigns the first yield coefficient of the grid to a
+  target equal to the only positive value of a curve that then falls to
+  zero. It assigned the first coefficient of the zero floor. Every other
+  root is unchanged, and so is a `kmaxTable` without that exact
+  coincidence.
+* The help of `buildQuantileSpline()` states that `sampleSpectra()`
+  evaluates the end pieces of the spline, where the function can descend.
+  It stated that no product sampled them. The sampling is unchanged.
+* The help of `classifySite()` and of `SiteClass` states that the cuts
+  150, 210, 300, 440, 640, 910 and 1500 m/s are rounded values of the
+  library and that a velocity equal to a cut takes the stiffer class. It
+  attributed the intervals to ASCE/SEI 7-22 Table 20.2-1, whose ft/s cuts
+  convert to 152.4, 213.36, 304.8, 441.96, 640.08, 914.4 and 1524 m/s. The
+  classification is unchanged.
+* `buildKyLimits()` bounds `AM88` by 0.1 and 0.9 of the PGA, the critical
+  acceleration ratios of its regression (Ambraseys and Menu 1988, p. 1001),
+  both inside the range. It returned 0.001 g and the PGA. The column
+  `extrapolated` that `queryProjectTable()` derives for `DnTable` and
+  `kmaxTable`, and that `integrateDnHazard()` and
+  `integrateDnHazardProfiles()` return, follows the new bounds: more rows
+  of `AM88` and of the trees that hold it are marked. No stored value
+  changes, and the query compares every bound exactly.
+* The exact method of `buildRootModel()` and `evaluateRoot()` continues its
+  search beyond `a = 100 / (1 - lo)` until it finds the root of the mode it
+  is asked for. A higher mode with a large inhomogeneity exponent, such as
+  mode 6 at `mo = 1.8` and `lo = 0.5`, whose root is 258.774, stopped with
+  an error. Roots that were found before are unchanged.
+* `evaluateSiteFactor()` with model `"ST17"` evaluates a period above 20 s
+  at 20 s, the end of its tables, and signals a warning, as `"ST20"` does
+  above 10 s. It stopped with `missing value where TRUE/FALSE needed`.
+  Periods up to 20 s are unchanged.
+* A mixture with a weight of zero or less stops with an error that names
+  the weight and its row, such as `mixture weights must be positive: w = 0
+  at Tn = 0, k = b`, in `summarizeMixture()`, `integrateSiteMixture()`,
+  `refineSiteMixture()` and `sampleSpectra()`. It stopped with `mixture
+  contains invalid parameters`. Weights stay positive: a component without
+  weight is left out of the table.
+* Model `"ST20"` signals a warning when `VS30` is below 200 m/s, the lower
+  bound of its published range, and returns the same extrapolated factor
+  as before. Each operation signals it once: `evaluateSiteFactor()` and the
+  site-response functions name the velocity, and `buildDnTables()`,
+  `buildPGATable()` and `integrateDnHazardProfiles()` count the site
+  profiles below the bound. The `DnTable` step of a project signals it
+  once per site.
+
 # newmark 1.14.0
 
 * The `BM19` pulse-motion `D50` equation now uses the intercept -0.148

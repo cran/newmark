@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -85,15 +85,16 @@ buildPGATable <- function(rock, MCE, shear, modelID, siteID, TR) {
                             .(Tn = as.numeric(Tn), p = as.character(p), Sa = as.numeric(Sa))]
   if (!nrow(Mce)) stop("MCE has no MCE rows at Vs30 = Vref = 760 for siteID=", Site)
   setorder(Mce, Tn, p)
+  .warnSiteDomain(VS30 = Shear$VS30, Vref = 760, model = "ST20", operation = "buildPGATable", unit = Site)
   LIST <- lapply(sort(unique(Shear$VS30)), function(v) {
     PGA.TR <- vapply(Family, function(tr) {
-      Mixture <- refineSiteMixture(Rock[TR == tr, .(Tn, k, muLn, sigmaLn, w)], VS30 = v, Vref = 760,
-                                   model = "ST20", levels = Levels, orders = c(16L, 32L, 64L, 128L, 256L),
-                                   tolerance = Tolerance)$mixture
+      Mixture <- .muffleSiteDomain(refineSiteMixture(Rock[TR == tr, .(Tn, k, muLn, sigmaLn, w)], VS30 = v, Vref = 760,
+                                                     model = "ST20", levels = Levels,
+                                                     orders = c(16L, 32L, 64L, 128L, 256L), tolerance = Tolerance))$mixture
       Mixture[abs(Tn) <= ZeroPeriod, Reduce(`+`, w * exp(muLn + sigmaLn^2 / 2))]
     }, numeric(1L))
-    Spectrum <- refineSiteSpectrum(Mce, VS30 = v, Vref = 760, model = "ST20",
-                                   orders = c(32L, 64L, 128L, 256L), tolerance = Tolerance)$spectrum
+    Spectrum <- .muffleSiteDomain(refineSiteSpectrum(Mce, VS30 = v, Vref = 760, model = "ST20",
+                                                     orders = c(32L, 64L, 128L, 256L), tolerance = Tolerance))$spectrum
     PGA.MCE <- Spectrum[abs(Tn) <= ZeroPeriod & p == "mean", SaF]
     data.table(VS30 = v, ID = c(rep(Model, length(Family)), "MCE"), TR = c(Family, NA_real_),
                PGA = c(PGA.TR, PGA.MCE))

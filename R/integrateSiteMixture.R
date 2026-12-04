@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -39,8 +39,10 @@
 #' @param mixture A table with one row per `(Tn, k)` and columns `Tn` (oscillator period, s),
 #'   `k` (component label), `muLn`, `sigmaLn` (natural-log location and
 #'   scale, `sigmaLn` non-negative) and `w` (positive weights summing to one
-#'   at every period). It must hold the PGA rows (`Tn == 0`), and every
-#'   component used at another period must have a PGA row of the same label.
+#'   at every period; a weight of zero or less stops the call naming its
+#'   row, and a component without weight is left out of the table). It must
+#'   hold the PGA rows (`Tn == 0`), and every component used at another
+#'   period must have a PGA row of the same label.
 #' @param VS30 One target velocity in m/s.
 #' @param Vref One reference velocity in m/s; 760 or 3000 unless it equals
 #'   `VS30`.
@@ -74,8 +76,8 @@ integrateSiteMixture <- function(mixture, VS30, Vref, model, order) {
       stop("component at Tn=", period, " has no matching Tn == 0 PGA component")
     }
     LnPgaNodes <- outer(X = sqrt(2) * Components$sigmaLn.PGA, Y = Rule$x) + Components$muLn.PGA
-    Site <- evaluateSiteFactor(PGA = exp(as.vector(LnPgaNodes)), Tn = period, VS30 = VS30,
-                               Vref = Vref, model = model)
+    Site <- .muffleSiteDomain(evaluateSiteFactor(PGA = exp(as.vector(LnPgaNodes)), Tn = period, VS30 = VS30,
+                                                 Vref = Vref, model = model))
     Rho <- correlateResiduals(Tn = max(period, 0.01), T0 = 0.01)
     RhoComponent <- ifelse(Components$sigmaLn.PGA > 0, Rho, 0)
     Ratio <- ifelse(Components$sigmaLn.PGA > 0, Components$sigmaLn / Components$sigmaLn.PGA, 0)
@@ -137,8 +139,15 @@ integrateSiteMixture <- function(mixture, VS30, Vref, model, order) {
   OUT <- copy(as.data.table(mixture)[, Required, with = FALSE])
   OUT[, k := as.character(k)]
   if (OUT[, any(!is.finite(Tn) | Tn < 0 | is.na(k) | !nzchar(k) | !is.finite(muLn) |
-                  !is.finite(sigmaLn) | sigmaLn < 0 | !is.finite(w) | w <= 0)]) {
+                  !is.finite(sigmaLn) | sigmaLn < 0 | !is.finite(w))]) {
     stop("mixture contains invalid parameters")
+  }
+  # A component enters with a positive weight; one of weight zero is left out
+  # of the table, so the row is named for the caller to remove it.
+  AUX <- OUT[w <= 0]
+  if (nrow(AUX)) {
+    stop("mixture weights must be positive: w = ", AUX$w[[1L]], " at Tn = ", AUX$Tn[[1L]], ", k = ", AUX$k[[1L]],
+         if (nrow(AUX) > 1L) paste0(", and in ", nrow(AUX) - 1L, " more rows"))
   }
   if (!any(OUT$Tn == 0)) stop("mixture must include PGA rows with Tn == 0")
   if (anyDuplicated(OUT[, .(Tn, k)])) stop("mixture contains duplicate (Tn, k) rows")

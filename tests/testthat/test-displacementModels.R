@@ -87,7 +87,10 @@ test_that("selectDisplacementModels keeps the flexible model of the regime", {
   expect_error(selectDisplacementModels(c(XX88 = 1), subduction = TRUE), "unsupported")
 })
 
-test_that("buildKyLimits tabulates the calibration ranges of 1.7.1", {
-  # Assigned calibration constants and the caller's PGA, not calculated results.
-  expect_identical(as.list(buildKyLimits(PGA = 0.5)), stats::setNames(reference()$limits, c("IDn", "kyMin", "kyMax")))
+test_that("buildKyLimits keeps the absolute ranges of 1.7.1 and bounds AM88 by 0.1 and 0.9 of the PGA", {
+  # Assigned calibration constants, not calculated results; AM88 is the first row of both tables.
+  Limits <- buildKyLimits(PGA = 0.5)
+  expect_identical(as.list(Limits[-1L]), lapply(stats::setNames(reference()$limits, c("IDn", "kyMin", "kyMax")), `[`, -1L))
+  expect_identical(Limits$IDn[[1L]], "AM88")
+  expect_equal(c(Limits$kyMin[[1L]], Limits$kyMax[[1L]]), c(0.05, 0.45))
 })

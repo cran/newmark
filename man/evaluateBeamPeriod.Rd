@@ -63,3 +63,6 @@ realization by realization.
 # velocity derived from its average velocity of 200 m/s and the exact root.
 evaluateBeamPeriod(Hs = 40, lo = 0.043, mo = 0.57, VSo = 228.25, an = 3.0123)
 }
+\seealso{
+\href{https://kanameishi.github.io/newmark/articles/soil-slope.html#compute-the-analytical-period-with-evaluatebeamperiod}{Compute the analytical period with \code{evaluateBeamPeriod()}}.
+}

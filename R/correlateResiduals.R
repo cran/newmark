@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alejandro Verri Kozlowski <averri@fi.uba.ar>
+# SPDX-FileCopyrightText: 2026 Alejandro Daniel Verri <averri@fi.uba.ar>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Part of newmark: free software under the GNU Affero General Public License, version 3 or later, see <https://www.gnu.org/licenses/>.
 # Text and data mining reserved for any use not licensed under the AGPL-3: see <https://kanameishi.github.io/tdm-policy.html>.
@@ -21,7 +21,8 @@
 #' and the correlation is \eqn{C_2} when \eqn{T_{max} < 0.109}, \eqn{C_1}
 #' when \eqn{T_{min} > 0.109}, \eqn{\min(C_2, C_4)} when
 #' \eqn{T_{max} < 0.2} and \eqn{C_4} otherwise, tried in that order. The
-#' coefficient is symmetric in the two periods. The fit is calibrated for
+#' coefficient is symmetric in the two periods and is exactly 1 when they
+#' are equal. The fit is calibrated for
 #' periods from 0.01 to 10 s; a pair outside that range is still evaluated
 #' and a warning is signalled. As in `newmark` 1.7.1, a period of zero or less
 #' stands for peak ground acceleration and is evaluated at 0.01 s, a
@@ -54,8 +55,12 @@ correlateResiduals <- function(Tn, T0) {
   C2 <- ifelse(Tmax < 0.2, 1 - 0.105 * (1 - 1 / (1 + exp(100 * Tmax - 5))) * (Tmax - Tmin) / (Tmax - 0.0099), 0)
   C3 <- ifelse(Tmax < 0.109, C2, C1)
   C4 <- C1 + 0.5 * (sqrt(C3) - C3) * (1 + cos(pi * Tmin / 0.109))
-  fcase(Tmax < 0.109, C2,
-        Tmin > 0.109, C1,
-        Tmax < 0.2, pmin(C2, C4),
-        Tmax >= 0.2, C4)
+  OUT <- fcase(Tmax < 0.109, C2,
+               Tmin > 0.109, C1,
+               Tmax < 0.2, pmin(C2, C4),
+               Tmax >= 0.2, C4)
+  # A residual is fully correlated with itself. At equal periods the closed
+  # form rounds below one in double and has no value at 0.0099 s.
+  OUT[Tmin == Tmax] <- 1
+  OUT
 }
